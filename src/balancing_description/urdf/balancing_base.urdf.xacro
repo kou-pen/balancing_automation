@@ -1,0 +1,102 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <!--
+    Placeholder geometric model for the wheel-legged balancing robot.
+    Replace via docs/sldasm_to_urdf.md once SolidWorks sw_urdf_exporter output is ready.
+  -->
+  <xacro:property name="wheel_radius" value="0.08" />
+  <xacro:property name="wheel_width" value="0.04" />
+  <xacro:property name="wheel_separation" value="0.36" />
+  <xacro:property name="wheel_y" value="${wheel_separation / 2.0}" />
+  <xacro:property name="leg_height" value="0.18" />
+  <xacro:property name="chassis_length" value="0.26" />
+  <xacro:property name="chassis_width" value="0.24" />
+  <xacro:property name="chassis_height" value="0.10" />
+
+  <material name="chassis_gray">
+    <color rgba="0.28 0.31 0.36 1.0" />
+  </material>
+  <material name="leg_silver">
+    <color rgba="0.65 0.68 0.72 1.0" />
+  </material>
+  <material name="wheel_black">
+    <color rgba="0.12 0.12 0.14 1.0" />
+  </material>
+
+  <link name="base_footprint" />
+
+  <joint name="base_joint" type="fixed">
+    <parent link="base_footprint" />
+    <child link="base_link" />
+    <origin xyz="0.0 0.0 ${wheel_radius + leg_height}" rpy="0.0 0.0 0.0" />
+  </joint>
+
+  <link name="base_link">
+    <visual>
+      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0" />
+      <geometry>
+        <box size="${chassis_length} ${chassis_width} ${chassis_height}" />
+      </geometry>
+      <material name="chassis_gray" />
+    </visual>
+    <visual>
+      <origin xyz="0.0 ${wheel_y - 0.03} ${-leg_height / 2.0}" rpy="0.0 0.0 0.0" />
+      <geometry>
+        <box size="0.05 0.03 ${leg_height}" />
+      </geometry>
+      <material name="leg_silver" />
+    </visual>
+    <visual>
+      <origin xyz="0.0 ${-(wheel_y - 0.03)} ${-leg_height / 2.0}" rpy="0.0 0.0 0.0" />
+      <geometry>
+        <box size="0.05 0.03 ${leg_height}" />
+      </geometry>
+      <material name="leg_silver" />
+    </visual>
+    <collision>
+      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0" />
+      <geometry>
+        <box size="${chassis_length} ${chassis_width} ${chassis_height}" />
+      </geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0.0 0.0 -0.02" rpy="0.0 0.0 0.0" />
+      <mass value="6.0" />
+      <inertia ixx="0.06" ixy="0.0" ixz="0.0" iyy="0.06" iyz="0.0" izz="0.08" />
+    </inertial>
+  </link>
+
+  <xacro:macro name="balancing_wheel" params="prefix reflect">
+    <joint name="${prefix}_wheel_joint" type="continuous">
+      <parent link="base_link" />
+      <child link="${prefix}_wheel_link" />
+      <origin xyz="0.0 ${reflect * wheel_y} ${-leg_height}" rpy="0.0 0.0 0.0" />
+      <axis xyz="0 1 0" />
+      <dynamics damping="0.1" friction="0.1" />
+    </joint>
+
+    <link name="${prefix}_wheel_link">
+      <visual>
+        <origin xyz="0.0 0.0 0.0" rpy="1.57079632679 0.0 0.0" />
+        <geometry>
+          <cylinder radius="${wheel_radius}" length="${wheel_width}" />
+        </geometry>
+        <material name="wheel_black" />
+      </visual>
+      <collision>
+        <origin xyz="0.0 0.0 0.0" rpy="1.57079632679 0.0 0.0" />
+        <geometry>
+          <cylinder radius="${wheel_radius}" length="${wheel_width}" />
+        </geometry>
+      </collision>
+      <inertial>
+        <origin xyz="0.0 0.0 0.0" rpy="1.57079632679 0.0 0.0" />
+        <mass value="0.8" />
+        <inertia ixx="0.0014" ixy="0.0" ixz="0.0" iyy="0.0014" iyz="0.0" izz="0.0026" />
+      </inertial>
+    </link>
+  </xacro:macro>
+
+  <xacro:balancing_wheel prefix="left" reflect="1" />
+  <xacro:balancing_wheel prefix="right" reflect="-1" />
+</robot>

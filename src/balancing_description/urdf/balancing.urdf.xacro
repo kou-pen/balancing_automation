@@ -1,0 +1,35 @@
+<?xml version="1.0"?>
+<robot name="balancing" xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:arg name="use_cad_mesh" default="false" />
+  <xacro:arg name="use_sim" default="true" />
+
+  <!-- Mid-360 mounting offset relative to base_link (placeholder; align with CAD) -->
+  <xacro:arg name="mid360_x" default="0.05" />
+  <xacro:arg name="mid360_y" default="0.0" />
+  <xacro:arg name="mid360_z" default="0.08" />
+  <xacro:arg name="mid360_roll" default="0.0" />
+  <xacro:arg name="mid360_pitch" default="0.0" />
+  <xacro:arg name="mid360_yaw" default="0.0" />
+
+  <xacro:property name="use_cad" value="$(arg use_cad_mesh)" />
+  <xacro:property name="enable_sim" value="$(arg use_sim)" />
+
+  <xacro:if value="${use_cad}">
+    <xacro:include filename="$(find balancing_description)/urdf/cad/balancing_cad.urdf.xacro" />
+  </xacro:if>
+  <xacro:unless value="${use_cad}">
+    <xacro:include filename="$(find balancing_description)/urdf/balancing_base.urdf.xacro" />
+  </xacro:unless>
+
+  <xacro:include filename="$(find balancing_description)/urdf/sensors/mid360.urdf.xacro" />
+  <xacro:mid360_sensor
+    parent="base_link"
+    xyz="$(arg mid360_x) $(arg mid360_y) $(arg mid360_z)"
+    rpy="$(arg mid360_roll) $(arg mid360_pitch) $(arg mid360_yaw)"
+    use_sim="${enable_sim}" />
+
+  <xacro:if value="${enable_sim}">
+    <xacro:include filename="$(find balancing_description)/urdf/gazebo/balancing_diff_drive.gazebo.xacro" />
+    <xacro:balancing_diff_drive_gazebo />
+  </xacro:if>
+</robot>

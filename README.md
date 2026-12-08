@@ -51,6 +51,8 @@ ros2 launch balancing_sim sim.launch.py
 ros2 launch balancing_sim sim.launch.py headless:=true
 ```
 
+※ VMware (`SVGA3D`) 環境で `gpu_lidar` 点群が空になるのを防ぐため、既定で `software_rendering:=true`（Mesa `llvmpipe`）が有効です。実 GPU 環境では `software_rendering:=false` を指定できます。
+
 シミュレーション中の脚長・車体ピッチ/ロール角の操作例（LiDAR 高さ・傾き変動テスト）:
 ```bash
 ros2 topic pub --once /sim/body_pitch_cmd std_msgs/msg/Float64 "{data: 0.2}"

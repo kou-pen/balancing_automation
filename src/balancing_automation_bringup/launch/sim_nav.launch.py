@@ -18,6 +18,7 @@ def generate_launch_description():
 
     use_cad_mesh = LaunchConfiguration("use_cad_mesh")
     headless = LaunchConfiguration("headless")
+    software_rendering = LaunchConfiguration("software_rendering")
     rviz = LaunchConfiguration("rviz")
 
     sim_launch = IncludeLaunchDescription(
@@ -27,6 +28,7 @@ def generate_launch_description():
         launch_arguments={
             "use_cad_mesh": use_cad_mesh,
             "headless": headless,
+            "software_rendering": software_rendering,
         }.items(),
     )
 
@@ -62,6 +64,11 @@ def generate_launch_description():
             "headless",
             default_value="false",
             description="Run Gazebo Harmonic without GUI (-s).",
+        ),
+        DeclareLaunchArgument(
+            "software_rendering",
+            default_value="true",
+            description="Force Mesa llvmpipe software rendering for gpu_lidar (fixes VMware SVGA3D).",
         ),
         DeclareLaunchArgument(
             "rviz",

@@ -2,7 +2,8 @@ import os
 
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription
+from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, SetEnvironmentVariable
+from launch.conditions import IfCondition
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration, PythonExpression
 from launch_ros.actions import Node
@@ -19,6 +20,18 @@ def generate_launch_description():
     world = LaunchConfiguration("world")
     use_cad_mesh = LaunchConfiguration("use_cad_mesh")
     headless = LaunchConfiguration("headless")
+    software_rendering = LaunchConfiguration("software_rendering")
+
+    set_libgl_software = SetEnvironmentVariable(
+        name="LIBGL_ALWAYS_SOFTWARE",
+        value="1",
+        condition=IfCondition(software_rendering),
+    )
+    set_gallium_llvmpipe = SetEnvironmentVariable(
+        name="GALLIUM_DRIVER",
+        value="llvmpipe",
+        condition=IfCondition(software_rendering),
+    )
 
     description_launch = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
@@ -68,6 +81,14 @@ def generate_launch_description():
         output="screen",
     )
 
+    pointcloud_valid_filter = Node(
+        package="balancing_sim",
+        executable="pointcloud_valid_filter.py",
+        name="pointcloud_valid_filter",
+        parameters=[{"use_sim_time": True}],
+        output="screen",
+    )
+
     return LaunchDescription([
         DeclareLaunchArgument(
             "world",
@@ -82,10 +103,18 @@ def generate_launch_description():
         DeclareLaunchArgument(
             "headless",
             default_value="false",
-            description="Reserved flag for headless simulation overrides.",
+            description="Run Gazebo Harmonic without GUI (-s).",
         ),
+        DeclareLaunchArgument(
+            "software_rendering",
+            default_value="true",
+            description="Force Mesa llvmpipe software rendering for gpu_lidar (fixes VMware SVGA3D).",
+        ),
+        set_libgl_software,
+        set_gallium_llvmpipe,
         description_launch,
         gz_sim_launch,
         spawn_robot,
         gz_bridge,
+        pointcloud_valid_filter,
     ])

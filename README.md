@@ -19,6 +19,7 @@
 | `src/balancing_description` | 機体 URDF/xacro、Mid-360 センサ定義、Gazebo DiffDrive プラグイン、`sw_urdf_exporter` 取込先、RViz 設定 |
 | `src/balancing_sim` | Gazebo Harmonic ワールド（`test_room.sdf`）、`ros_gz_bridge` 設定、シミュレーション単体起動 |
 | `src/balancing_navigation` | `pointcloud_to_laserscan`、`slam_toolbox`、Nav2 パラメータ、`twist_stamper`（`TwistStamped` 変換） |
+| `src/balancing_rviz_plugins` | RViz2 専用パネル（脚長・ピッチ/ロール操作、`/cmd_vel` 手動操作、`/odom`/`/joint_states` テレメトリ表示、`view_robot.rviz` に自動読込） |
 | `src/balancing_automation_bringup` | シミュレーション + Nav2 一括起動、実機向け Mid-360 / 自律起動スキャフォールド |
 
 ## 依存パッケージのインストール（Ubuntu 24.04 / ROS 2 Jazzy）

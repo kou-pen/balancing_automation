@@ -1,0 +1,10 @@
+<library path="balancing_rviz_plugins">
+  <class
+    name="balancing_rviz_plugins/BalancingControlPanel"
+    type="balancing_rviz_plugins::BalancingControlPanel"
+    base_class_type="rviz_common::Panel">
+    <description>
+      Control panel for balancing robot leg height, body pitch/roll, manual teleop, and telemetry.
+    </description>
+  </class>
+</library>

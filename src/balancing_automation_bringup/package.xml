@@ -12,6 +12,7 @@
   <exec_depend>balancing_description</exec_depend>
   <exec_depend>balancing_sim</exec_depend>
   <exec_depend>balancing_navigation</exec_depend>
+  <exec_depend>balancing_rviz_plugins</exec_depend>
 
   <export>
     <build_type>ament_cmake</build_type>

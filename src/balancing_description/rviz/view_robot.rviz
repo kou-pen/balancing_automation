@@ -3,6 +3,8 @@ Panels:
     Name: Displays
   - Class: rviz_common/Views
     Name: Views
+  - Class: balancing_rviz_plugins/BalancingControlPanel
+    Name: Balancing Control
 Visualization Manager:
   Class: ""
   Displays:

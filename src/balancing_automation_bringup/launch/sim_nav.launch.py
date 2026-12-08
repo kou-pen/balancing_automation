@@ -17,6 +17,7 @@ def generate_launch_description():
     rviz_config = os.path.join(desc_pkg, "rviz", "view_robot.rviz")
 
     use_cad_mesh = LaunchConfiguration("use_cad_mesh")
+    headless = LaunchConfiguration("headless")
     rviz = LaunchConfiguration("rviz")
 
     sim_launch = IncludeLaunchDescription(
@@ -25,6 +26,7 @@ def generate_launch_description():
         ),
         launch_arguments={
             "use_cad_mesh": use_cad_mesh,
+            "headless": headless,
         }.items(),
     )
 
@@ -55,6 +57,11 @@ def generate_launch_description():
             "use_cad_mesh",
             default_value="false",
             description="Use SolidWorks CAD export in URDF.",
+        ),
+        DeclareLaunchArgument(
+            "headless",
+            default_value="false",
+            description="Run Gazebo Harmonic without GUI (-s).",
         ),
         DeclareLaunchArgument(
             "rviz",

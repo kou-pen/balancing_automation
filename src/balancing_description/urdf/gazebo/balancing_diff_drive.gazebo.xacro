@@ -1,10 +1,24 @@
 <?xml version="1.0"?>
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro">
   <!--
-    Navigation simulation abstracts pitch balancing (handled on hardware by STM32F446)
-    and models horizontal kinematics with Gazebo Harmonic DiffDrive.
+    Navigation simulation abstracts closed-loop balancing and models the chassis
+    as a DiffDrive wheel axle carrying a controllable inverted pendulum
+    (leg_extension_joint, body_pitch_joint, body_roll_joint).
   -->
   <xacro:macro name="balancing_diff_drive_gazebo">
+    <gazebo reference="wheel_axle_link">
+      <mu1>0.0</mu1>
+      <mu2>0.0</mu2>
+    </gazebo>
+    <gazebo reference="left_wheel_link">
+      <mu1>1.0</mu1>
+      <mu2>1.0</mu2>
+    </gazebo>
+    <gazebo reference="right_wheel_link">
+      <mu1>1.0</mu1>
+      <mu2>1.0</mu2>
+    </gazebo>
+
     <gazebo>
       <plugin
         filename="gz-sim-diff-drive-system"
@@ -31,6 +45,39 @@
         <topic>/joint_states</topic>
         <joint_name>left_wheel_joint</joint_name>
         <joint_name>right_wheel_joint</joint_name>
+        <joint_name>leg_extension_joint</joint_name>
+        <joint_name>body_pitch_joint</joint_name>
+        <joint_name>body_roll_joint</joint_name>
+      </plugin>
+
+      <plugin
+        filename="gz-sim-joint-position-controller-system"
+        name="gz::sim::systems::JointPositionController">
+        <joint_name>leg_extension_joint</joint_name>
+        <topic>/sim/leg_extension_cmd</topic>
+        <initial_position>0.0</initial_position>
+        <p_gain>120.0</p_gain>
+        <d_gain>15.0</d_gain>
+      </plugin>
+
+      <plugin
+        filename="gz-sim-joint-position-controller-system"
+        name="gz::sim::systems::JointPositionController">
+        <joint_name>body_pitch_joint</joint_name>
+        <topic>/sim/body_pitch_cmd</topic>
+        <initial_position>0.0</initial_position>
+        <p_gain>60.0</p_gain>
+        <d_gain>8.0</d_gain>
+      </plugin>
+
+      <plugin
+        filename="gz-sim-joint-position-controller-system"
+        name="gz::sim::systems::JointPositionController">
+        <joint_name>body_roll_joint</joint_name>
+        <topic>/sim/body_roll_cmd</topic>
+        <initial_position>0.0</initial_position>
+        <p_gain>60.0</p_gain>
+        <d_gain>8.0</d_gain>
       </plugin>
     </gazebo>
   </xacro:macro>

@@ -34,17 +34,20 @@ flowchart TD
 
 ```text
 map
- └── odom                      (Sim: gz DiffDrive / Real: LIO or Wheel+IMU Odometry + slam_toolbox)
-      └── base_footprint       (地上投影原点: Z = 0)
-           └── base_link       (車体基準リンク: nominal wheel_radius + leg_height)
-                ├── left_wheel_link   (left_wheel_joint: continuous, axis 0 1 0)
-                ├── right_wheel_link  (right_wheel_joint: continuous, axis 0 1 0)
-                └── mid360_link       (mid360_mount_joint: fixed)
-                     └── mid360_imu_link (mid360_imu_joint: fixed)
+ └── odom                                  (Sim: gz DiffDrive / Real: LIO or Wheel+IMU Odometry + slam_toolbox)
+      └── base_footprint                   (地上投影原点: Z = 0, 水平)
+           └── wheel_axle_link             (wheel_axle_joint: fixed, Z = wheel_radius)
+                ├── left_wheel_link        (left_wheel_joint: continuous, axis 0 1 0)
+                ├── right_wheel_link       (right_wheel_joint: continuous, axis 0 1 0)
+                └── leg_extension_link     (leg_extension_joint: prismatic Z, 可変脚長)
+                     └── body_pitch_link   (body_pitch_joint: revolute Y, ピッチ傾き)
+                          └── base_link    (body_roll_joint: revolute X, ロール傾き)
+                               └── mid360_link       (mid360_mount_joint: fixed)
+                                    └── mid360_imu_link (mid360_imu_joint: fixed)
 ```
 
 - **REP-103 準拠**: `+X` 前方、`+Y` 左、`+Z` 上方。
-- シミュレーションでは、STM32F446 が実機で担うピッチ倒立安定化を抽象化し、車体ピッチ角は垂直固定の差動二輪（`gz-sim-diff-drive-system`）として Nav2/SLAM を検証します。
+- シミュレーションでは、車輪軸（`wheel_axle_link`）の水平差動二輪（`gz-sim-diff-drive-system`）の上に、脚高さ（`/sim/leg_extension_cmd`）およびピッチ/ロール角（`/sim/body_pitch_cmd`, `/sim/body_roll_cmd`）を独立して指令できる等価倒立振子モデルを採用しています。これにより、LiDAR の高さ・傾きが変化したときの `pointcloud_to_laserscan` や Nav2 の挙動を検証できます。
 
 ## `balancing` リポジトリとのインターフェース契約
 

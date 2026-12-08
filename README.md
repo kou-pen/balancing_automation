@@ -46,6 +46,14 @@ ros2 launch balancing_description description.launch.py rviz:=true
 ### 2. Gazebo Harmonic シミュレーション単体
 ```bash
 ros2 launch balancing_sim sim.launch.py
+# GUI なしで起動する場合:
+ros2 launch balancing_sim sim.launch.py headless:=true
+```
+
+シミュレーション中の脚長・車体ピッチ/ロール角の操作例（LiDAR 高さ・傾き変動テスト）:
+```bash
+ros2 topic pub --once /sim/body_pitch_cmd std_msgs/msg/Float64 "{data: 0.2}"
+ros2 topic pub --once /sim/leg_extension_cmd std_msgs/msg/Float64 "{data: 0.08}"
 ```
 
 ### 3. シミュレーション + SLAM + Nav2 一括起動

@@ -51,7 +51,17 @@ map
 `balancing` 側の `raspberry_pi`（`balancing_bringup` / `balancing_can`）と接続する際の前提条件:
 
 1. **RMW**: `RMW_IMPLEMENTATION=rmw_zenoh_cpp`（peer-to-peer、ルーターなし構成に合わせる）。
-2. **速度指令型**: `balancing` 側の `twist_mux`（[manual_twist_mux.yaml](../../balancing-bench-operation/raspberry_pi/src/balancing_bringup/config/manual_twist_mux.yaml)）は `use_stamped: true` を前提としているため、実機接続時は `twist_stamper` により `geometry_msgs/msg/TwistStamped` として `/autonomous/cmd_vel` へ出力します。
-3. **優先度と安全境界**:
+2. **速度指令契約（`ManualCommandGuard` 準拠）**:
+   - `balancing` 側の `twist_mux` は `use_stamped: true` を前提としているため、実機接続時は `twist_stamper` により `geometry_msgs/msg/TwistStamped` として `/autonomous/cmd_vel` へ出力します。
+   - `balancing` の `ManualCommandGuard`（`docs/design/pi-manual-mux.md`）の契約に合わせ、以下を満たす必要があります:
+     - `header.frame_id`: **`base_link`**
+     - 同一ホストのシステム時刻による `header.stamp`（上限 `max_age_ms = 100 ms`、未来時刻・重複/逆順不可、再刻印・タイマー再送禁止）
+     - 有効成分は `linear.x` [m/s] と `angular.z` [rad/s] のみ（他の4軸は `0`、すべて有限値）
+     - QoS: `reliable / volatile / depth 1`
+3. **`balancing` が公開する状態・物理量トピック**:
+   - `/robot/status`（F446 状態 `DISARMED/ARMING/BALANCING/FAULT`・操作元・有効性・FAULT ビット）、`/power/status`（F303 電源状態）
+   - `/robot/attitude`, `/robot/attitude_rate`, `/robot/yaw_rate`, `/robot/chassis`, `/robot/wheel_state`, `/robot/leg_left`, `/robot/leg_right`, `/robot/control_target`
+   - `balancing` 側は `nav_msgs/Odometry` や `sensor_msgs/Imu` を合成配信しないため、3D LIO / Odometry の生成は `balancing_automation` 側（`livox_ros_driver2` + FAST-LIO2 等）が担います。
+4. **優先度と安全境界**:
    - 手動操作（`cmd_vel_manual`, priority 100）が自律指令より高優先度となるように `balancing` 側の `twist_mux` に自律入力トピックを追加登録して運用します。
    - 緊急停止、ARM/DISARM、FAULT 状態管理、指令タイムアウト監視、物理的な転倒保護はすべて `balancing`（F446 / F303 / `balancing_can`）側に委ねます。

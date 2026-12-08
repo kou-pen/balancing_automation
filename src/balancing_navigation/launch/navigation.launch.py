@@ -64,7 +64,8 @@ def generate_launch_description():
         condition=IfCondition(publish_stamped_cmd_vel),
         parameters=[
             {
-                "frame_id": "base_footprint",
+                # balancing's ManualCommandGuard requires frame_id="base_link".
+                "frame_id": "base_link",
                 "use_sim_time": use_sim_time,
             }
         ],

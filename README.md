@@ -62,4 +62,5 @@ ros2 launch balancing_automation_bringup real_bringup.launch.py
 ## ドキュメント
 
 - [システム構成・TF・balancing 連携仕様](docs/architecture.md)
+- [Livox Mid-360 自己位置推定・倒立ピッチ対策設計](docs/mid360_localization_design.md)
 - [SolidWorks `.SLDASM` → URDF (`sw_urdf_exporter`) 移行手順](docs/sldasm_to_urdf.md)

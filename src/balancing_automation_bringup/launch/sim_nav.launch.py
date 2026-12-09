@@ -2,7 +2,7 @@ import os
 
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription
+from launch.actions import DeclareLaunchArgument, GroupAction, IncludeLaunchDescription
 from launch.conditions import IfCondition
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration
@@ -21,15 +21,20 @@ def generate_launch_description():
     software_rendering = LaunchConfiguration("software_rendering")
     rviz = LaunchConfiguration("rviz")
 
-    sim_launch = IncludeLaunchDescription(
-        PythonLaunchDescriptionSource(
-            os.path.join(sim_pkg, "launch", "sim.launch.py")
-        ),
-        launch_arguments={
-            "use_cad_mesh": use_cad_mesh,
-            "headless": headless,
-            "software_rendering": software_rendering,
-        }.items(),
+    sim_launch = GroupAction(
+        scoped=True,
+        actions=[
+            IncludeLaunchDescription(
+                PythonLaunchDescriptionSource(
+                    os.path.join(sim_pkg, "launch", "sim.launch.py")
+                ),
+                launch_arguments={
+                    "use_cad_mesh": use_cad_mesh,
+                    "headless": headless,
+                    "software_rendering": software_rendering,
+                }.items(),
+            )
+        ],
     )
 
     nav_launch = IncludeLaunchDescription(
